@@ -1,0 +1,36 @@
+
+name: Pruebas FixTrack
+
+on: [push, pull_request]
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/fixtrack_test
+      RUN_INTEGRATION: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm ci
+      - run: npm run check:syntax
+      - run: npm run lint
+      - run: npm run test:offline
+      - run: npm run test:unit -- --coverage
+      - run: npm run test:integration
