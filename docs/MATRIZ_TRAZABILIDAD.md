@@ -1,33 +1,35 @@
-# Matriz RTM y criterios de aceptación de FixTrack
+Matriz de trazabilidad de FixTrack - corte 25/11/2026
+RF-01 a RF-11 y RNF-01 a RNF-08 corresponden a la propuesta académica. Esta matriz sustituye los estados iniciales "Pendiente" del reporte de planificación, pero no implica aprobación formal de un cliente. Las 49 pruebas corresponden a ejecuciones en tres grupos (9 offline + 27 unitarias + 13 integración), no a 49 requisitos diferentes. Evidencia manual: reporte #A55B04 (Fuga de gas), con tres roles, historial y notificaciones.
+ID	Caso	Estado verificable	Evidencia o límite
+RF-01	CP-01	Verificado en escenario	Solicitante, administrador y técnico; registro y creación de roles; integración
+RF-02	CP-02	Verificado	Reporte creado en Pendiente; integración
+RF-03	CP-03	Verificado en casos ejecutados	Campos del reporte y validación; integración
+RF-04	CP-04	Parcial	Prueba integrada con foto; falta probar manualmente acceso a archivo original por usuarios no autorizados
+RF-05	CP-05	Verificado	Vista del administrador
+RF-06	CP-06	Verificado	Asignación de Técnico Prueba y registro en historial
+RF-07	CP-07	Verificado	Transiciones del técnico, limitación por rol
+RF-08	CP-08	Verificado	Consulta de historial y estado final por solicitante
+RF-09	CP-09	Verificado	Solución y foto visible en reporte
+RF-10	CP-10	Verificado	Cuatro notificaciones internas (asignación, inicio, resolución y cierre)
+RF-11	CP-11	Verificado	Cierre por administrador tras Resuelto
+RNF-01	CP-12	Por medir	Meta P95 menor a 2 segundos en operaciones principales; sin resultado medido
+RNF-02	CP-13	Por medir	Meta >=99% en un periodo documentado; sin serie de monitoreo válida
+RNF-03	CP-14	Por validar con usuarios	Meta >=90% de participantes que crean reporte sin ayuda; sin muestra real
+RNF-04	CP-15	Verificado en casos ejecutados	Escenarios automáticos de autorización aprobados; sin auditoría exhaustiva de seguridad
+RNF-05	CP-16	Por ejecutar	Error controlado y conservación de registros ya persistidos; respaldo/restauración aparte
+RNF-06	CP-17	Verificado en casos ejecutados	Pruebas de validación de campos; no equivale a prueba exhaustiva de cada entrada
+RNF-07	CP-18	Verificado para dominio crítico definido	rules.js: 100% líneas y 98.66% ramas; no equivale a cobertura total del backend
+RNF-08	CP-19	Parcial	Uso de bcrypt en código; falta evidencia directa de passwordHash de un usuario de prueba en MongoDB
 
-**Estado de la implementación:** Código incluido. **Estado de verificación:** No se presume aprobado hasta ejecutar cada caso en una instalación real.
 
-| ID | Descripción | Implementación | Prueba prevista | Criterio de aceptación |
-|---|---|---|---|---|
-| RF-01 | Registrar usuarios y asignar roles | `routes/auth.js`, `routes/users.js` | CP-01 | Registro y rol permitido; autorregistro limitado a solicitante. |
-| RF-02 | Crear reporte | `routes/reports.js` POST | CP-02 | Reporte persistido en estado Pendiente. |
-| RF-03 | Título, descripción, ubicación, categoría y prioridad | `domain/rules.js`, `models/Report.js` | CP-03 | Cinco campos persistidos y validados. |
-| RF-04 | Adjuntar fotografías | `services/files.js` | CP-04 | Fotografías del reporte almacenadas y accesibles con autorización. |
-| RF-05 | Administrador consulta reportes | `routes/reports.js` GET | CP-05 | Administrador puede ver todos los reportes. |
-| RF-06 | Asignar responsable | `routes/reports.js` PATCH /assign | CP-06 | Solo admin asigna usuario con rol responsable. |
-| RF-07 | Responsable modifica estado | `routes/reports.js`, `domain/rules.js` | CP-07 | Solo técnico asignado inicia o resuelve; flujo válido. |
-| RF-08 | Consultar estado y avance | GET /reports/:id | CP-08 | Estado, historial y solución visibles para usuarios autorizados. |
-| RF-09 | Adjuntar descripción y evidencia de solución | POST /reports/:id/resolve | CP-09 | Descripción no vacía y al menos una imagen al resolver. |
-| RF-10 | Notificar al solicitante | `services/notify.js`, `routes/notifications.js` | CP-10 | Al asignar o cambiar estado, se genera notificación interna consultable. |
-| RF-11 | Cerrar reportes | PATCH /reports/:id/status | CP-11 | Solo administrador cierra un reporte Resuelto. |
-| RNF-01 | Rendimiento | Arquitectura API/MongoDB | CP-12 | P95 de operaciones principales < 2 s; **por medir**. |
-| RNF-02 | Disponibilidad | Servidor y MongoDB | CP-13 | >=99% en período definido; **por medir**. |
-| RNF-03 | Usabilidad | `frontend/` | CP-14 | >=90% de usuarios crean reporte sin ayuda; **por medir**. |
-| RNF-04 | Autorización por rol | `middleware/auth.js`, `domain/rules.js` | CP-15 | 100% de pruebas de autorización aprobadas; ejecutar suite. |
-| RNF-05 | No perder datos previos durante errores | validación, excepciones y persistencia | CP-16 | Cero pérdidas ante errores controlados; **por medir**. |
-| RNF-06 | Validar todos los campos obligatorios | `domain/rules.js` | CP-17 | 100% de campos obligatorios validados; ejecutar suite. |
-| RNF-07 | Cobertura unitaria crítica >=80% | `tests/unit/`, `jest.config.cjs` | CP-18 | Cobertura >=80% de funciones del dominio designadas críticas; comprobar reporte Jest. |
-| RNF-08 | Contraseñas no en texto plano | `bcryptjs`, `models/User.js` | CP-19 | 0 contraseñas almacenadas en texto plano; comprobar muestras de BD. |
-
-## Estados RTM
-
-- **Implementado en código:** la función está escrita.
-- **Verificado:** pruebas ejecutadas y evidencia real registrada.
-- **Pendiente de medición:** meta definida, resultado no comprobado.
-
-La matriz anterior **no** afirma que la totalidad de las pruebas se hayan ejecutado. Las rutas y módulos indican dónde se implementa o pretende atender cada requisito.
+Decisiones observadas en la implementación
+- OBS-01: autorregistro crea solicitantes; solo administrador crea técnicos y administradores.
+- OBS-02: el administrador cierra reportes resueltos.
+- OBS-03: estados Pendiente → Asignado → En proceso → Resuelto → Cerrado.
+- OBS-04: notificaciones internas por cambios y cierre; se consultan desde la interfaz.
+- OBS-05: JPG/PNG/WebP; hasta 3 imágenes de máximo 5 MB por operación.
+- OBS-06: el solicitante selecciona prioridad al crear; no hay edición general de reportes.
+- OBS-07: pendiente definir entorno, carga y endpoints para el P95 (propuesta en PLAN_EVIDENCIAS_PENDIENTES.md).
+- OBS-08: pendiente acordar ventana y frecuencia de monitoreo para disponibilidad.
+- OBS-09: inicialmente Jest mide reglas de dominio (src/domain/**/*.js) como componente crítico; cobertura global distinta.
+Validación de requisitos: pendiente firma/revisión real del equipo y representante académico o usuario. Usar ACTAS_PARA_VALIDACION.md; no registrar aprobación retroactiva.
